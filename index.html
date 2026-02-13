@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Special for Firgie</title>
+    <style>
+        :root {
+            --pink: #ff4d6d;
+            --soft-pink: #ffccd5;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #fff0f3;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            max-width: 400px;
+            width: 90%;
+            z-index: 10;
+            position: relative;
+        }
+
+        .step { display: none; }
+        .step.active { display: block; animation: fadeIn 0.5s; }
+
+        img.profile {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid var(--pink);
+            margin-bottom: 15px;
+        }
+
+        button {
+            background: var(--pink);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px;
+            transition: 0.3s;
+        }
+
+        button:hover { transform: scale(1.1); }
+
+        /* Mini Game Styles */
+        #game-area {
+            height: 150px;
+            position: relative;
+            background: #ffe5ec;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        #target {
+            position: absolute;
+            cursor: pointer;
+            font-size: 24px;
+        }
+
+        /* Slider Styles */
+        input[type=range] {
+            width: 100%;
+            margin: 20px 0;
+        }
+
+        /* Animation */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .flower {
+            position: fixed;
+            top: -10%;
+            z-index: 1;
+            font-size: 20px;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            to { transform: translateY(110vh) rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="step active" id="step1">
+            <img src="https://ibb.co.com/mrcRFFrT" alt="Firgie" class="profile">
+            <h2>Halo, FIRGIE! ❤️</h2>
+            <p>Ada sesuatu yang mau aku omongin...</p>
+            <button onclick="nextStep(2)">Apaan tuh?</button>
+        </div>
+
+        <div class="step" id="step2">
+            <h2>Tapi sebelum itu...</h2>
+            <p>Jawab dulu, kamu ngerasa cantik gak hari ini?</p>
+            <button onclick="nextStep(3)">Iya dong!</button>
+            <button onmouseover="moveButton(this)" id="noBtn">Enggak</button>
+        </div>
+
+        <div class="step" id="step3">
+            <h2>Eh bentar!</h2>
+            <p>Tangkap "Hati" aku 3 kali kalau mau lanjut!</p>
+            <div id="game-area">
+                <div id="target" onclick="catchHeart()">❤️</div>
+            </div>
+            <p>Skor: <span id="score">0</span>/3</p>
+        </div>
+
+        <div class="step" id="step4">
+            <h2>Seberapa sayang aku ke Firgie?</h2>
+            <p id="love-text">Geser ke 1000%!</p>
+            <input type="range" id="loveSlider" min="0" max="1000" value="0" oninput="updateSlider(this.value)">
+            <h1 id="percentText">0%</h1>
+            <button id="finalBtn" style="display:none;" onclick="nextStep(5)">KLIK UNTUK KEJUTAN!</button>
+        </div>
+
+        <div class="step" id="step5">
+            <img src="https://ibb.co.com/mrcRFFrT" alt="Firgie" class="profile">
+            <h2>Firgie...</h2>
+            <p>"Dunia itu luas, tapi entah kenapa arah pandangku cuma mentok di kamu. Makasih ya udah jadi alasan aku senyum hari ini."</p>
+            <p><b>I Love You 1000%!</b> 🌸</p>
+            <button onclick="location.reload()">Ulangi dari Awal?</button>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        let score = 0;
+
+        function nextStep(step) {
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+            document.getElementById('step' + step).classList.add('active');
+            
+            if(step === 5) {
+                startFlowerRain();
+            }
+        }
+
+        // Fungsi tombol "Enggak" yang lari
+        function moveButton(btn) {
+            const x = Math.random() * (window.innerWidth - 100);
+            const y = Math.random() * (window.innerHeight - 50);
+            btn.style.position = 'fixed';
+            btn.style.left = x + 'px';
+            btn.style.top = y + 'px';
+        }
+
+        // Mini Game Catch Heart
+        function catchHeart() {
+            score++;
+            document.getElementById('score').innerText = score;
+            const target = document.getElementById('target');
+            
+            if(score >= 3) {
+                nextStep(4);
+            } else {
+                target.style.left = Math.random() * 80 + '%';
+                target.style.top = Math.random() * 80 + '%';
+            }
+        }
+
+        // Slider 1000%
+        function updateSlider(val) {
+            document.getElementById('percentText').innerText = val + "%";
+            if(val >= 1000) {
+                document.getElementById('percentText').style.color = 'var(--pink)';
+                document.getElementById('percentText').innerText = "1000% (SAYANG BANGET!)";
+                document.getElementById('finalBtn').style.display = 'inline-block';
+            }
+        }
+
+        // Hujan Bunga
+        function startFlowerRain() {
+            const flowers = ['🌸', '🌺', '🌹', '🌷', '✨', '❤️'];
+            setInterval(() => {
+                const f = document.createElement('div');
+                f.classList.add('flower');
+                f.innerText = flowers[Math.floor(Math.random() * flowers.length)];
+                f.style.left = Math.random() * 100 + 'vw';
+                f.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                document.body.appendChild(f);
+                
+                setTimeout(() => f.remove(), 5000);
+            }, 100);
+        }
+    </script>
+</body>
+</html>
